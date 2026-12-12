@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Analisis Kompleksitas Algoritma Binary Search Iteratif vs Rekursif pada Indonesian News Title Dataset.">
+  <title>Tubes AKA — Binary Search Iteratif vs Rekursif</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER / HERO -->
+    <header class="hero">
+      <div class="hero-topbar">
+        <span class="hero-meta">Tugas Besar · Analisis Kompleksitas Algoritma · Telkom University</span>
+        <button type="button" id="tombolTema" class="theme-toggle" aria-label="Ganti mode tampilan terang atau gelap">
+          <svg id="ikonTema" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="labelTema">Mode Gelap</span>
+        </button>
+      </div>
+
+      <h1>Analisis Kompleksitas Binary Search: Iteratif vs Rekursif</h1>
+      <p class="subjudul">Studi Kasus: Pencarian Cepat Judul Berita pada Indonesian News Title Dataset</p>
+
+      <div class="hero-badges">
+        <span class="badge badge-iteratif">
+          <span class="dot"></span>
+          <span>Iteratif</span>
+          <span class="badge-mono">O(log n) · Ruang O(1)</span>
+        </span>
+        <span class="badge badge-rekursif">
+          <span class="dot"></span>
+          <span>Rekursif</span>
+          <span class="badge-mono">O(log n) · Ruang O(log n)</span>
+        </span>
+        <span class="badge badge-neutral">
+          <span>Best Case</span>
+          <span class="badge-mono">O(1)</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- STEPPER LANGKAH -->
+    <nav aria-label="Tahapan eksperimen">
+      <ol class="stepper">
+        <li id="step1" class="step-item is-active">
+          <span class="step-num" aria-hidden="true">
+            <span class="num-text">1</span>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          <span class="step-text">
+            <span class="step-title">Muat Dataset</span>
+            <span class="step-desc">Unggah file CSV berita</span>
+          </span>
+        </li>
+        <li id="step2" class="step-item is-locked">
+          <span class="step-num" aria-hidden="true">
+            <span class="num-text">2</span>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          <span class="step-text">
+            <span class="step-title">Demo Pencarian</span>
+            <span class="step-desc">Uji langkah &amp; batas ⌊log₂ n⌋ + 1</span>
+          </span>
+        </li>
+        <li id="step3" class="step-item is-locked">
+          <span class="step-num" aria-hidden="true">
+            <span class="num-text">3</span>
+            <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+          <span class="step-text">
+            <span class="step-title">Benchmark</span>
+            <span class="step-desc">Tabel &amp; grafik running time</span>
+          </span>
+        </li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- PANEL 1: MUAT DATASET -->
+      <section id="panelDataset" class="panel" aria-labelledby="headingDataset">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <span class="panel-index" aria-hidden="true">1</span>
+            <div>
+              <h2 id="headingDataset">Muat Dataset Berita (CSV)</h2>
+              <p class="panel-subtitle">Dataset dibersihkan dari duplikat &amp; karakter non-ASCII, lalu diurutkan sekali sebelum pencarian.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <label for="inputFile" id="dropzone" class="dropzone">
+            <input type="file" id="inputFile" class="dropzone-input" accept=".csv">
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </span>
+            <span class="dropzone-title">Pilih file atau seret file CSV ke area ini</span>
+            <span class="dropzone-hint">Gunakan file <code>indonesian-news-title.csv</code> yang memiliki kolom <code>title</code></span>
+            <span id="fileSelectedChip" class="file-selected-chip" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              <span id="fileSelectedName" class="file-selected-name"></span>
+              <span id="fileSelectedSize" class="file-selected-size"></span>
+            </span>
+          </label>
+
+          <p id="status" data-state="info" role="status" aria-live="polite">Belum ada data. Silakan pilih file CSV terlebih dahulu.</p>
+        </div>
+      </section>
+
+      <!-- PANEL 2: DEMO PENCARIAN BERITA -->
+      <section id="panelDemo" class="panel panel-locked" aria-labelledby="headingDemo">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <span class="panel-index" aria-hidden="true">2</span>
+            <div>
+              <h2 id="headingDemo">Demo Pencarian Judul Berita</h2>
+              <p class="panel-subtitle">Bandingkan jumlah langkah aktual pencarian terhadap batas maksimal teoritis ⌊log₂ n⌋ + 1.</p>
+            </div>
+          </div>
+          <span class="lock-pill" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Menunggu Dataset
+          </span>
+        </div>
+
+        <div class="panel-body">
+          <div class="form-section form-section-demo">
+            <div class="form-group">
+              <label for="inputCari" class="field-label">Judul Berita yang Dicari (sama persis)</label>
+              <input type="text" id="inputCari" placeholder="Klik 'Ambil Judul Acak' atau ketik judul berita...">
+              <div class="catatan">Pencarian bersifat exact match (peka huruf besar/kecil) pada array terurut.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="modeDemo" class="field-label">Algoritma Pencarian</label>
+              <select id="modeDemo" class="sr-only" aria-label="Algoritma Pencarian">
+                <option value="iteratif">Binary Search Iteratif</option>
+                <option value="rekursif">Binary Search Rekursif</option>
+              </select>
+              <div id="segModeDemo" class="segmented" role="radiogroup" aria-label="Pilih algoritma demo">
+                <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-value="iteratif" data-accent="iteratif">
+                  <span class="seg-dot seg-dot-iteratif"></span>Iteratif
+                </button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="rekursif" data-accent="rekursif">
+                  <span class="seg-dot seg-dot-rekursif"></span>Rekursif
+                </button>
+              </div>
+              <div class="catatan">Pilih versi algoritma untuk melihat jumlah perbandingan langkah.</div>
+            </div>
+          </div>
+
+          <div class="baris-tombol">
+            <button type="button" id="tombolAcak" class="btn btn-sekunder" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              Ambil Judul Acak
+            </button>
+            <button type="button" id="tombolCari" class="btn btn-primary" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Cari Berita
+            </button>
+          </div>
+
+          <div id="hasilDemo" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: BENCHMARK RUNNING TIME -->
+      <section id="panelBenchmark" class="panel panel-locked" aria-labelledby="headingBenchmark">
+        <div class="panel-header">
+          <div class="panel-heading">
+            <span class="panel-index" aria-hidden="true">3</span>
+            <div>
+              <h2 id="headingBenchmark">Pengaturan Benchmark Running Time</h2>
+              <p class="panel-subtitle">Ukur waktu eksekusi rata-rata (µs) menggunakan median 5 ronde setelah pemanasan JIT.</p>
+            </div>
+          </div>
+          <span class="lock-pill" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            Menunggu Dataset
+          </span>
+        </div>
+
+        <div class="panel-body">
+          <div class="form-section">
+            <div class="form-group">
+              <label for="pilihMode" class="field-label">Pilih Algoritma</label>
+              <select id="pilihMode" class="sr-only" aria-label="Pilih Algoritma Benchmark">
+                <option value="keduanya">Bandingkan Keduanya (Iteratif vs Rekursif)</option>
+                <option value="iteratif">Hanya Iteratif</option>
+                <option value="rekursif">Hanya Rekursif</option>
+              </select>
+              <div id="segPilihMode" class="segmented" role="radiogroup" aria-label="Pilih algoritma benchmark">
+                <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-value="keduanya">
+                  Keduanya
+                </button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="iteratif" data-accent="iteratif">
+                  <span class="seg-dot seg-dot-iteratif"></span>Iteratif
+                </button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="rekursif" data-accent="rekursif">
+                  <span class="seg-dot seg-dot-rekursif"></span>Rekursif
+                </button>
+              </div>
+              <div class="catatan">Mode Keduanya menampilkan perbandingan langsung dan kolom selisih waktu.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="pilihSkenario" class="field-label">Skenario Pengujian</label>
+              <select id="pilihSkenario" class="sr-only" aria-label="Skenario Pengujian">
+                <option value="semua">Semua Skenario (Worst, Best, Average)</option>
+                <option value="worst">Worst Case (Target Tidak Ditemukan)</option>
+                <option value="best">Best Case (Target Tepat di Tengah)</option>
+                <option value="average">Average Case (Target Acak)</option>
+              </select>
+              <div id="segPilihSkenario" class="segmented" role="radiogroup" aria-label="Pilih skenario benchmark">
+                <button type="button" class="seg-btn is-active" role="radio" aria-checked="true" data-value="semua">Semua</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="worst">Worst</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="best">Best</button>
+                <button type="button" class="seg-btn" role="radio" aria-checked="false" data-value="average">Average</button>
+              </div>
+              <div class="catatan" id="infoSkenario">Menjalankan Worst Case, Best Case, dan Average Case secara berurutan.</div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-group">
+              <label for="inputUkuran" class="field-label">Ukuran Input (n) — pisahkan dengan koma</label>
+              <input type="text" id="inputUkuran" class="input-mono" value="10, 100, 500, 1000, 5000, 10000, 25000, 50000">
+              <div class="catatan" id="infoMaks">Ukuran yang melebihi jumlah data akan otomatis dilewati.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="inputUlang" class="field-label">Jumlah Pengulangan per Ukuran</label>
+              <input type="number" id="inputUlang" class="input-mono" value="50000" min="1000" max="500000" step="10000">
+              <div class="catatan">Makin besar makin stabil (disarankan 50.000 pengulangan).</div>
+            </div>
+          </div>
+
+          <div class="baris-tombol">
+            <button type="button" id="tombolJalan" class="btn btn-primary btn-cta" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-text">Jalankan Benchmark</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- AREA OUTPUT TABEL & GRAFIK -->
+      <section id="hasil" class="results-section" aria-label="Hasil Benchmark">
+        <div class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <h3>Belum ada hasil</h3>
+          <p>Jalankan benchmark untuk melihat tabel perbandingan waktu eksekusi dan grafik kompleksitas.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <div><strong>Analisis Kompleksitas Algoritma</strong> · Telkom University</div>
+      <div>Tahun Ajaran 2026/2027 · Binary Search Iteratif vs Rekursif</div>
+    </footer>
+  </div>
+
+  <script src="algoritma.js"></script>
+  <script src="benchmark.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
